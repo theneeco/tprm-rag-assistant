@@ -77,6 +77,12 @@ Use them with fictional data only, since free tiers may keep inputs.
 
 This is a working tool, tested against the fictional ACME Bank policies and a 40-question
 sample questionnaire with planted traps (a certification the bank does not hold, a 12-hour
-breach notice when the policy says 24). Answer quality has not yet been measured against a
-real model run. The policies are demonstration material, not legal or regulatory advice,
-and every drafted answer needs a human review before it goes to a customer.
+breach notice when the policy says 24, cyber insurance, offshoring). On a local run with
+`qwen2.5:7b` and keyword search, 27 answers were auto-drafted and 13 sent for review, and
+every trap was flagged. Checking each answer by hand against the policy text found one
+auto-drafted answer with a misquoted timeframe and one slight overstatement, which is why
+every answer still needs a human review before it goes to a customer.
+
+The first run found three answers that read rules ACME Bank sets for its own vendors as
+promises to its customers. That is now caught by code, not left to the prompt. The policies
+are demonstration material, not legal or regulatory advice.

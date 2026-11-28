@@ -135,3 +135,23 @@ def test_prompt_separates_vendor_obligations_from_own_commitments():
     from tprm_rag.answerer import SYSTEM_PROMPT
     assert "FROM ITS OWN vendors" in SYSTEM_PROMPT
     assert "SHORTER or equal timeframe" in SYSTEM_PROMPT
+
+
+def test_vendor_obligation_clause_is_flagged(retriever, answering_settings):
+    # qwen2.5:7b answered "Yes, within 30 days" from the clause requiring ACME's
+    # own vendors to return ACME data, even with the prompt rule in place.
+    qa = make(retriever, answering_settings, {
+        "answer": "Yes",
+        "explanation": "ACME Bank returns or securely destroys data within 30 days and "
+                       "provides a certificate of destruction.",
+        "citations": ["ACME-POL-007#4.8"], "confidence": 1.0, "reviewer_note": "",
+    })
+    a = qa.answer("Will our data be returned or securely destroyed at the end of the contract?")
+    assert a.needs_review
+    assert any("own vendors" in r for r in a.review_reasons)
+
+
+def test_own_commitment_is_not_flagged_as_vendor_rule(retriever, answering_settings):
+    from tprm_rag.answerer import is_vendor_obligation
+    assert not is_vendor_obligation(retriever.get("ACME-POL-003#4.5"))
+    assert is_vendor_obligation(retriever.get("ACME-POL-005#4.3"))

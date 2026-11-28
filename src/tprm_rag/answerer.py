@@ -5,6 +5,7 @@ The LLM drafts; the guardrails decide whether a human must review it:
   * numbers in the explanation (days, hours, key lengths, TLS versions) must
     appear in the cited policy text, which catches invented SLAs
   * low confidence, "No", "Partial" and "Insufficient information" answers are flagged
+  * answers relying on clauses about ACME Bank's own vendors are flagged
   * internal chunk ids are removed from the customer-facing explanation
 """
 from __future__ import annotations
@@ -114,6 +115,18 @@ def strip_chunk_ids(text: str) -> str:
     return text.strip()
 
 
+VENDOR_POLICY_ID = "ACME-POL-007"  # Third-Party Risk Management Policy
+VENDOR_OBLIGATION = re.compile(r"\bthird[- ]part(?:y|ies)\b[^.]{0,80}\bmust\b", re.I)
+
+
+def is_vendor_obligation(chunk) -> bool:
+    """True for clauses describing what ACME Bank requires from its own vendors.
+
+    These are easy for a model to misread as promises ACME Bank makes to its customers.
+    """
+    return chunk.policy_id == VENDOR_POLICY_ID or bool(VENDOR_OBLIGATION.search(chunk.text))
+
+
 NUMBER = re.compile(r"\b\d+(?:\.\d+)?\b")
 
 
@@ -182,6 +195,11 @@ class QuestionAnswerer:
         if bad_numbers:
             reasons.append(f"Figures not found in cited policy text: {', '.join(bad_numbers)}")
             confidence = min(confidence, 0.5)
+
+        if answer in ("Yes", "No", "Partial") and any(
+                is_vendor_obligation(self.retriever.get(c)) for c in citations):
+            reasons.append("Relies on a rule ACME Bank sets for its own vendors: confirm it is "
+                           "also a commitment ACME Bank makes to this customer")
 
         if answer == "Insufficient information":
             reasons.append("Policies do not address this question")
