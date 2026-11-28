@@ -33,6 +33,8 @@ answering:
   review_threshold: 0.7
   # Also flag every "Partial" answer for a human to check.
   review_partial_answers: true
+  # Also flag every "No": a wrong No loses business, a wrong Yes is a misrepresentation.
+  review_no_answers: true
 
 paths:
   policies_dir: policies

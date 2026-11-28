@@ -4,7 +4,8 @@ The LLM drafts; the guardrails decide whether a human must review it:
   * citations must point to excerpts that were actually retrieved
   * numbers in the explanation (days, hours, key lengths, TLS versions) must
     appear in the cited policy text, which catches invented SLAs
-  * low confidence, "Partial" and "Insufficient information" answers are flagged
+  * low confidence, "No", "Partial" and "Insufficient information" answers are flagged
+  * internal chunk ids are removed from the customer-facing explanation
 """
 from __future__ import annotations
 
@@ -21,11 +22,20 @@ management (TPRM) security questionnaire sent by a customer or partner.
 You will receive one question and excerpts from ACME Bank's approved policies. Answer using \
 ONLY those excerpts.
 
+Perspective: the question asks what ACME Bank itself does, or will commit to, as the service \
+provider. Some policy clauses describe what ACME Bank requires FROM ITS OWN vendors and third \
+parties (e.g. "Third parties must notify ACME Bank...", "the third party must return or destroy \
+ACME Bank data"). Those clauses are not commitments ACME Bank makes to its customers and must \
+never be used to answer "Yes" or "No" about ACME Bank's own obligations. If only such clauses \
+apply, answer "Insufficient information".
+
 Rules:
 1. answer:
    - "Yes" if the excerpts clearly state ACME Bank has the control or practice asked about.
    - "No" if the excerpts clearly state ACME Bank does not, or the requirement contradicts policy \
 (e.g. the question asks for a stricter timeframe than policy sets).
+   - Compare timeframes carefully: if policy sets a SHORTER or equal timeframe than the one asked \
+(e.g. policy 15 days, question 30 days), the requirement is met, so the answer is "Yes".
    - "Partial" if the excerpts cover only part of a multi-part question or a weaker version of it.
    - "Insufficient information" if the excerpts do not address the question. Never guess or rely \
 on general knowledge about what banks usually do.
@@ -77,6 +87,33 @@ def build_user_prompt(question: str, hits: list[RetrievedChunk]) -> str:
     return "\n\n".join(parts)
 
 
+CHUNK_ID = r"ACME-POL-\d+#\d+(?:\.\d+)*"
+_IDS = rf"{CHUNK_ID}(?:(?:\s*,\s*|\s+and\s+){CHUNK_ID})*"
+_ID_PATTERNS = [
+    # "This is explicitly stated in ACME-POL-001#4.2."
+    re.compile(rf"\s*(?:This|These|It) (?:is|are) (?:explicitly |also )?(?:stated|detailed|documented|"
+               rf"outlined|specified|covered) in (?:the )?{_IDS}\.?", re.I),
+    # " (ACME-POL-003#4.5)" or " (ACME-POL-011#4.4, ACME-POL-011#1)"
+    re.compile(rf"\s*\(\s*{_IDS}\s*\)"),
+    # ", as stated in ACME-POL-001#4.1" / "as per ACME-POL-009#4.4"
+    re.compile(rf",?\s*(?:as )?(?:explicitly )?(?:stated|per|detailed|documented|outlined|specified|"
+               rf"required by|set out|in line with)(?: in)? (?:the )?{_IDS}", re.I),
+    re.compile(rf"\s*{_IDS}"),
+]
+
+
+def strip_chunk_ids(text: str) -> str:
+    """Remove internal chunk ids (ACME-POL-003#4.5) from customer-facing text."""
+    for pat in _ID_PATTERNS:
+        text = pat.sub("", text)
+    text = re.sub(r"\(\s*\)", "", text)
+    text = re.sub(r"\s+([.,;])", r"\1", text)
+    text = re.sub(r"([.,;])\1+", r"\1", text)
+    text = re.sub(r",\.", ".", text)
+    text = re.sub(r"\s{2,}", " ", text)
+    return text.strip()
+
+
 NUMBER = re.compile(r"\b\d+(?:\.\d+)?\b")
 
 
@@ -123,7 +160,7 @@ class QuestionAnswerer:
             answer = next((v for v in ANSWER_VALUES if v.lower() == lowered), "Insufficient information")
             reasons.append(f"Model returned non-standard answer '{raw.get('answer')}'")
 
-        explanation = str(raw.get("explanation", "")).strip()
+        explanation = strip_chunk_ids(str(raw.get("explanation", "")).strip())
         try:
             confidence = max(0.0, min(1.0, float(raw.get("confidence", 0))))
         except (TypeError, ValueError):
@@ -148,6 +185,8 @@ class QuestionAnswerer:
 
         if answer == "Insufficient information":
             reasons.append("Policies do not address this question")
+        if answer == "No" and self.settings.review_no_answers:
+            reasons.append('"No" answer: confirm before telling a customer')
         if answer == "Partial" and self.settings.review_partial_answers:
             reasons.append("Partial answer")
         if confidence < self.settings.review_threshold:

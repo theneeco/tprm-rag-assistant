@@ -36,6 +36,7 @@ class RetrievalSettings:
 class AnsweringSettings:
     review_threshold: float = 0.7
     review_partial_answers: bool = True
+    review_no_answers: bool = True
 
 
 @dataclass

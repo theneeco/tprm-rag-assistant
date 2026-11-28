@@ -79,3 +79,59 @@ def test_retrieval_only_mode(retriever, answering_settings):
     qa = QuestionAnswerer(retriever, None, answering_settings)
     a = qa.answer(MFA_Q)
     assert a.needs_review and "ACME-POL-003#4.5" in a.citations
+
+
+def test_no_answer_always_needs_review(retriever, answering_settings):
+    # A wrong "No" denies a control the bank has (seen with qwen2.5:7b on the
+    # 30-day critical vulnerability question), so every "No" goes to a human.
+    qa = make(retriever, answering_settings, {
+        "answer": "No",
+        "explanation": "ACME Bank remediates critical vulnerabilities within 15 days.",
+        "citations": ["ACME-POL-012#4.3"], "confidence": 0.95, "reviewer_note": "",
+    })
+    a = qa.answer("Are critical vulnerabilities remediated within 30 days?")
+    assert a.needs_review
+    assert any('"No" answer' in r for r in a.review_reasons)
+
+
+def test_no_answer_flag_can_be_turned_off(retriever, answering_settings):
+    answering_settings.review_no_answers = False
+    qa = make(retriever, answering_settings, {
+        "answer": "No",
+        "explanation": "ACME Bank does not sell customer personal information.",
+        "citations": ["ACME-POL-010#4.3"], "confidence": 0.95, "reviewer_note": "",
+    })
+    assert not qa.answer("Do you sell personal information?").needs_review
+
+
+def test_chunk_ids_removed_from_customer_explanation(retriever, answering_settings):
+    qa = make(retriever, answering_settings, {
+        "answer": "Yes",
+        "explanation": "ACME Bank requires MFA for all remote access, as stated in the Identity "
+                       "and Access Management Policy (ACME-POL-003#4.5).",
+        "citations": ["ACME-POL-003#4.5"], "confidence": 0.95, "reviewer_note": "",
+    })
+    a = qa.answer(MFA_Q)
+    assert "ACME-POL" not in a.explanation
+    assert a.explanation.endswith("Identity and Access Management Policy.")
+    assert a.citations == ["ACME-POL-003#4.5"]  # still kept for the internal column
+
+
+def test_strip_chunk_ids_patterns():
+    from tprm_rag.answerer import strip_chunk_ids
+    cases = {
+        "Policies are reviewed annually. This is explicitly stated in ACME-POL-001#4.2.":
+            "Policies are reviewed annually.",
+        "Aligned to NIST CSF 2.0 and ISO/IEC 27001:2022, as stated in ACME-POL-001#4.1.":
+            "Aligned to NIST CSF 2.0 and ISO/IEC 27001:2022.",
+        "Changes are tested (ACME-POL-011#4.4, ACME-POL-011#1).": "Changes are tested.",
+        "Media is sanitised as per ACME-POL-009#4.4.": "Media is sanitised.",
+    }
+    for raw, want in cases.items():
+        assert strip_chunk_ids(raw) == want
+
+
+def test_prompt_separates_vendor_obligations_from_own_commitments():
+    from tprm_rag.answerer import SYSTEM_PROMPT
+    assert "FROM ITS OWN vendors" in SYSTEM_PROMPT
+    assert "SHORTER or equal timeframe" in SYSTEM_PROMPT
