@@ -126,9 +126,18 @@ def test_strip_chunk_ids_patterns():
             "Aligned to NIST CSF 2.0 and ISO/IEC 27001:2022.",
         "Changes are tested (ACME-POL-011#4.4, ACME-POL-011#1).": "Changes are tested.",
         "Media is sanitised as per ACME-POL-009#4.4.": "Media is sanitised.",
+        # seen in run 3: left "This requirement is." behind
+        "Passwords are 14 characters. This requirement is detailed in ACME-POL-003#4.4.":
+            "Passwords are 14 characters.",
+        "The IRP is tested annually. This testing is documented in ACME-POL-005#4.7 and "
+        "ACME-POL-005#4.1.": "The IRP is tested annually.",
     }
     for raw, want in cases.items():
         assert strip_chunk_ids(raw) == want
+    # safety net for phrasings the patterns do not know
+    assert strip_chunk_ids("Keys rotate yearly. The control is set out by ACME-POL-004#4.5.") == "Keys rotate yearly."
+    # ordinary sentences are untouched
+    assert strip_chunk_ids("Logs are kept for one year.") == "Logs are kept for one year."
 
 
 def test_prompt_separates_vendor_obligations_from_own_commitments():

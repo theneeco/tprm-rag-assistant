@@ -92,8 +92,10 @@ CHUNK_ID = r"ACME-POL-\d+#\d+(?:\.\d+)*"
 _IDS = rf"{CHUNK_ID}(?:(?:\s*,\s*|\s+and\s+){CHUNK_ID})*"
 _ID_PATTERNS = [
     # "This is explicitly stated in ACME-POL-001#4.2."
-    re.compile(rf"\s*(?:This|These|It) (?:is|are) (?:explicitly |also )?(?:stated|detailed|documented|"
-               rf"outlined|specified|covered) in (?:the )?{_IDS}\.?", re.I),
+    # "This requirement is detailed in ACME-POL-003#4.4."
+    re.compile(rf"\s*(?:This|These|It|Both)(?: [\w-]+){{0,3}} (?:is|are) (?:explicitly |clearly |also |further )?"
+               rf"(?:stated|detailed|documented|outlined|specified|covered|set out|described|defined|"
+               rf"required|mandated)(?: in| by)? (?:the )?{_IDS}\.?", re.I),
     # " (ACME-POL-003#4.5)" or " (ACME-POL-011#4.4, ACME-POL-011#1)"
     re.compile(rf"\s*\(\s*{_IDS}\s*\)"),
     # ", as stated in ACME-POL-001#4.1" / "as per ACME-POL-009#4.4"
@@ -112,6 +114,8 @@ def strip_chunk_ids(text: str) -> str:
     text = re.sub(r"([.,;])\1+", r"\1", text)
     text = re.sub(r",\.", ".", text)
     text = re.sub(r"\s{2,}", " ", text)
+    # safety net: drop a short sentence left dangling after an id was removed ("This testing is.")
+    text = re.sub(r"(?:(?<=[.!?])|^)\s*[A-Z][^.!?]{0,40}\b(?:is|are|in|by|per|as)\.(?=\s|$)", "", text)
     return text.strip()
 
 
