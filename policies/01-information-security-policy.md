@@ -21,7 +21,7 @@ This policy establishes ACME Bank's Information Security Program (ISP) and sets 
 Applies to all ACME Bank entities, employees, contractors, consultants, temporary staff and third parties that access ACME Bank information or information systems, in all locations and environments including on-premises, cloud and remote work.
 
 ## 3. Roles and Responsibilities
-- **Board of Directors / Board Risk Committee:** approves this policy annually and receives a written information security report from the CISO at least annually, as required by the GLBA Safeguards Rule and NYDFS 23 NYCRR 500.
+- **Board of Directors / Board Risk Committee:** approves this policy annually and receives a written information security report from the CISO at least annually.
 - **CISO:** owns the Information Security Program, maintains this policy suite and reports security risk to executive management and the Board.
 - **Information Security Steering Committee (ISSC):** chaired by the CISO with the CIO, CRO, Chief Privacy Officer and Head of Internal Audit; meets quarterly to oversee security risk and approve standards.
 - **System and Data Owners:** accountable for applying controls to the assets they own.
@@ -29,7 +29,7 @@ Applies to all ACME Bank entities, employees, contractors, consultants, temporar
 
 ## 4. Policy Statements
 ### 4.1 Information Security Program
-ACME Bank maintains a documented, risk-based Information Security Program aligned to the NIST Cybersecurity Framework (CSF) 2.0 and ISO/IEC 27001:2022, and designed to meet the requirements of the Gramm-Leach-Bliley Act (GLBA) Safeguards Rule, FFIEC IT Examination Handbook guidance, NYDFS 23 NYCRR 500 and PCI DSS v4.0 for cardholder data environments.
+ACME Bank maintains a documented, risk-based Information Security Program aligned to the NIST Cybersecurity Framework (CSF) 2.0 and ISO/IEC 27001:2022, and designed to meet the requirements of PCI DSS v4.0 for cardholder data environments.
 
 ### 4.2 Policy Framework and Review
 The information security policy suite consists of this policy and fourteen subordinate policies. All policies are reviewed at least annually, or upon significant change in the threat landscape, regulation or business, and approved by the ISSC (subordinate policies) or the Board Risk Committee (this policy). Policies are published on the bank intranet and acknowledged by all workforce members at hire and annually thereafter.

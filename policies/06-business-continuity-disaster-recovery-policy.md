@@ -15,7 +15,7 @@ classification: Internal
 > ACME Bank is a fictional organisation. This document was written for a portfolio demonstration and is not legal or regulatory advice.
 
 ## 1. Purpose
-This policy ensures that ACME Bank can continue to deliver critical banking services and recover IT systems within defined timeframes following a disruption, in line with FFIEC Business Continuity Management guidance and operational resilience expectations.
+This policy ensures that ACME Bank can continue to deliver critical banking services and recover IT systems within defined timeframes following a disruption, in line with operational resilience expectations.
 
 ## 2. Scope
 Applies to all business units, critical business services, supporting IT systems, facilities and critical third parties of ACME Bank.
@@ -61,4 +61,4 @@ Exceptions to this policy must be requested through the GRC platform with a busi
 Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with ACME-POL-015, up to and including termination of employment or contract.
 
 ## 7. Related Documents
-ACME-POL-005, ACME-POL-007; FFIEC IT Handbook, Business Continuity Management booklet.
+ACME-POL-005, ACME-POL-007.

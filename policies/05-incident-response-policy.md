@@ -44,7 +44,7 @@ Incidents are classified as Severity 1 (Critical), 2 (High), 3 (Medium) or 4 (Lo
 Containment actions are prioritised to limit harm. Evidence is collected and preserved with chain-of-custody documentation. ACME Bank maintains a retainer with an external digital forensics and incident response (DFIR) firm and cyber insurance coverage.
 
 ### 4.6 Regulatory and Customer Notification
-The Chief Privacy Officer and Legal determine notification obligations. ACME Bank notifies its primary federal regulator of notification incidents as soon as possible and no later than 36 hours after determination, per the federal Computer-Security Incident Notification Rule; notifies NYDFS within 72 hours of determining a reportable cybersecurity event; and notifies affected customers, state authorities and card brands as required by applicable law and contracts. Where ACME Bank acts as a service provider, it notifies affected clients without undue delay.
+The Chief Privacy Officer and Legal determine notification obligations. ACME Bank notifies its primary federal regulator of notification incidents as soon as possible and no later than 36 hours after determination, per the federal Computer-Security Incident Notification Rule, and notifies affected customers, state authorities and card brands as required by applicable law and contracts. Where ACME Bank acts as a service provider, it notifies affected clients without undue delay.
 
 ### 4.7 Testing and Training
 The IRP is tested at least annually through tabletop exercises involving executive management, and technical response capabilities are tested through simulations or red-team exercises. CSIRT members receive role-specific incident response training annually.

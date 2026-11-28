@@ -225,7 +225,7 @@ This tool processes your organisation's internal policies, and possibly customer
 | ACME-POL-014 | Physical and Environmental Security Policy |
 | ACME-POL-015 | Personnel Security and Security Awareness Policy |
 
-The policies reference NIST CSF 2.0, ISO/IEC 27001:2022, the GLBA Safeguards Rule, FFIEC guidance, NYDFS 23 NYCRR 500, PCI DSS v4.0, CCPA/CPRA and GDPR.
+The policies reference NIST CSF 2.0, ISO/IEC 27001:2022 and PCI DSS v4.0.
 
 ## Disclaimer
 
