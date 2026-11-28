@@ -81,19 +81,6 @@ your free key saved in `.env`). Only use them with made-up data, because free se
 
 ## Troubleshooting
 
-Problems found while setting this up and testing it, and how they were fixed.
-
-### Setup
-
-| Problem | Why | Fix |
-|---|---|---|
-| `requires a different Python: 3.9.6 not in '>=3.10'` | Macs come with an old Python | Install Python 3.13 from python.org, then run `python3.13 -m venv .venv` |
-| `No matching distribution for onnxruntime` | Python 3.15 is too new for one of the add-ons the search needs | Use Python 3.13. Or use the simpler word-matching search only: `pip install -r requirements.txt`, `pip install -e . --no-deps`, `export TPRM_RETRIEVAL_MODE=bm25` |
-| `tprm-rag: command not found` | The tool isn't installed in this project's Python setup (`.venv`), or the setup isn't switched on | `source .venv/bin/activate`, then `pip install -e ".[ui,dev]"` |
-| GitHub refuses to upload `.github/workflows/tests.yml` | The GitHub access key (token) isn't allowed to change the file that runs the automatic tests | In GitHub settings, tick `workflow` on the token and upload again |
-
-### Answers
-
 The first full run (40 questions) was checked by hand against the policies. Four answers
 marked as ready were wrong. All four are fixed in the current version.
 
