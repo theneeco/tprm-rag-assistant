@@ -1,12 +1,15 @@
-# TPRM Questionnaire Assistant
+# TPRM RAG Assistant
 
 Before a company signs up a bank as a supplier, it usually sends a long security
 questionnaire, asking things like "Do you use two-step login?" or "How fast do you fix
-security bugs?". Checking suppliers like this is called third-party risk management (TPRM). This tool fills in a first draft of the answers using
-the bank's own policies, says which policy each answer came from, and marks the answers
-a person should check. "ACME Bank" is a made-up bank, and its 15 policies are in
-`policies/`. It runs on a free AI model on your own computer, so it costs nothing and no
-data leaves your machine.
+security bugs?". Checking suppliers like this is called third-party risk management (TPRM).
+
+This tool fills in a first draft of the answers from the bank's own policies. It's a RAG
+tool (retrieval-augmented generation), which means it first looks up the relevant policy
+text, then has the AI answer only from that. It says which policy each answer came from,
+and marks the answers a person should check. "ACME Bank" is a made-up bank, and its 15
+policies are in `policies/`. It runs on a free AI model on your own computer, so it costs
+nothing and no data leaves your machine.
 
 ## What it does
 
