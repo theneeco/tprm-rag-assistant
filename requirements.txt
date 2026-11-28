@@ -1,0 +1,10 @@
+# Lightweight dependencies for the free hosted demo (Streamlit Community Cloud).
+# Uses BM25 keyword retrieval, so no PyTorch or embedding model is needed.
+# For the full local install with hybrid retrieval, use: pip install -e ".[ui,dev]"
+streamlit>=1.45
+pandas>=2.0
+openpyxl>=3.1
+pyyaml>=6.0
+requests>=2.31
+rank-bm25>=0.2.2
+python-dotenv>=1.0

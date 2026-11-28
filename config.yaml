@@ -1,0 +1,39 @@
+# TPRM RAG Assistant configuration. Every option here is free to run.
+# Each value can be overridden with an environment variable (shown in brackets)
+# or a CLI flag.
+
+llm:
+  # ollama            -> local model via Ollama (default). Free, and nothing leaves the machine.
+  # groq              -> Groq free tier (hosted, needs a free GROQ_API_KEY). Use with non-sensitive data only.
+  # gemini            -> Google Gemini free tier (hosted, needs a free GEMINI_API_KEY). Non-sensitive data only.
+  # lmstudio          -> local model served by LM Studio
+  # openai_compatible -> any other OpenAI-compatible endpoint (set openai_base_url / openai_model)
+  # retrieval_only    -> no LLM; returns the matching policy sections for manual answering
+  provider: ollama                         # [TPRM_LLM_PROVIDER]
+  ollama_model: qwen2.5:7b                 # [TPRM_OLLAMA_MODEL] ~5 GB; llama3.1:8b also works
+  ollama_url: http://localhost:11434       # [TPRM_OLLAMA_URL]
+  # Hosted model names change over time; check the provider's model list if one stops working.
+  groq_model: llama-3.3-70b-versatile      # [TPRM_GROQ_MODEL]
+  gemini_model: gemini-flash-latest        # [TPRM_GEMINI_MODEL]
+  openai_base_url: http://localhost:1234/v1  # [TPRM_OPENAI_BASE_URL]
+  openai_model: local-model                # [TPRM_OPENAI_MODEL]
+  temperature: 0.0
+  max_tokens: 1024
+  timeout_seconds: 300                     # local models on a laptop can be slow
+
+retrieval:
+  # hybrid = dense embeddings + BM25 keyword search, merged with reciprocal rank fusion.
+  # Falls back to bm25 automatically if the embedding model cannot be loaded.
+  mode: hybrid                             # [TPRM_RETRIEVAL_MODE] hybrid | dense | bm25
+  embedding_model: BAAI/bge-small-en-v1.5  # [TPRM_EMBEDDING_MODEL] runs locally via sentence-transformers
+  top_k: 6
+
+answering:
+  # Answers below this confidence are flagged "Needs review".
+  review_threshold: 0.7
+  # Also flag every "Partial" answer for a human to check.
+  review_partial_answers: true
+
+paths:
+  policies_dir: policies
+  index_dir: .index

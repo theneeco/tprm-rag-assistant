@@ -1,0 +1,72 @@
+# Retrieval evaluation set: questionnaire-style questions mapped to the policy
+# section(s) that should be retrieved. Run with: tprm-rag eval
+- question: Do you enforce multi-factor authentication for remote access?
+  expected: [ACME-POL-003#4.5]
+- question: Is MFA required for privileged or administrator accounts?
+  expected: [ACME-POL-003#4.5, ACME-POL-003#4.7]
+- question: How quickly is system access revoked when an employee leaves the company?
+  expected: [ACME-POL-003#4.3, ACME-POL-015#4.7]
+- question: Are user access rights reviewed periodically?
+  expected: [ACME-POL-003#4.9]
+- question: What is your minimum password length?
+  expected: [ACME-POL-003#4.4]
+- question: Is customer data encrypted at rest? If so, which algorithm?
+  expected: [ACME-POL-004#4.2]
+- question: Which TLS versions do you support for data in transit?
+  expected: [ACME-POL-004#4.3]
+- question: How are encryption keys managed and rotated?
+  expected: [ACME-POL-004#4.5]
+- question: Do you have a documented incident response plan that is tested annually?
+  expected: [ACME-POL-005#4.1, ACME-POL-005#4.7]
+- question: Within what timeframe will you notify us of a data breach affecting our data?
+  expected: [ACME-POL-005#4.6, ACME-POL-005#4.3, ACME-POL-010#4.8]
+- question: Is your security operations centre staffed 24x7?
+  expected: [ACME-POL-005#4.2, ACME-POL-013#4.3]
+- question: What are your RTO and RPO for critical systems?
+  expected: [ACME-POL-006#4.2]
+- question: Are backups encrypted and protected against ransomware?
+  expected: [ACME-POL-006#4.5]
+- question: How often do you test your disaster recovery plan?
+  expected: [ACME-POL-006#4.6]
+- question: Do you assess the security of your own vendors and subcontractors?
+  expected: [ACME-POL-007#4.3, ACME-POL-007#4.6, ACME-POL-007#4.5]
+- question: Do your contracts with suppliers include a right to audit?
+  expected: [ACME-POL-007#4.4]
+- question: Do you have a data classification scheme?
+  expected: [ACME-POL-008#4.1]
+- question: Do you use data loss prevention tools?
+  expected: [ACME-POL-008#4.4]
+- question: How is data securely destroyed at end of life?
+  expected: [ACME-POL-009#4.4, ACME-POL-009#4.5]
+- question: Do you have a designated privacy officer or DPO?
+  expected: [ACME-POL-010#3]
+- question: How do you handle data subject access and deletion requests?
+  expected: [ACME-POL-010#4.4]
+- question: Are changes to production approved and tested before deployment?
+  expected: [ACME-POL-011#4.3, ACME-POL-011#4.4, ACME-POL-011#4.2]
+- question: Within how many days are critical vulnerabilities patched?
+  expected: [ACME-POL-012#4.3]
+- question: Do you conduct independent penetration testing at least annually?
+  expected: [ACME-POL-012#4.5, ACME-POL-001#4.6]
+- question: How long do you retain security logs?
+  expected: [ACME-POL-013#4.5]
+- question: Do you use a SIEM to centralise security logs?
+  expected: [ACME-POL-013#4.2]
+- question: How is physical access to your data centres controlled?
+  expected: [ACME-POL-014#4.2]
+- question: Do employees undergo background checks before hire?
+  expected: [ACME-POL-015#4.1]
+- question: Is security awareness training mandatory for all staff?
+  expected: [ACME-POL-015#4.3]
+- question: Do you run phishing simulation exercises?
+  expected: [ACME-POL-015#4.4]
+- question: Do you have a SOC 2 Type II report?
+  expected: [ACME-POL-001#4.6]
+- question: Do you allow personal devices (BYOD) to access corporate data?
+  expected: [ACME-POL-002#4.6]
+- question: Is your information security policy approved by senior management and reviewed annually?
+  expected: [ACME-POL-001#4.2]
+- question: Do you perform a formal risk assessment at least annually?
+  expected: [ACME-POL-001#4.3]
+- question: Do you use EDR or anti-malware on all endpoints?
+  expected: [ACME-POL-001#4.8]
