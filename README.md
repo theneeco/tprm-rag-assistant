@@ -41,14 +41,6 @@ flowchart LR
     L -->|structured JSON: answer, explanation,<br/>citations, confidence| G
 ```
 
-| Component | Choice | Why |
-|---|---|---|
-| Chunking | One chunk per policy section (e.g. `ACME-POL-003 §4.5 Multi-Factor Authentication`) | Every answer can cite an exact section, which is what a reviewer or auditor wants to see |
-| Retrieval | Hybrid: dense embeddings plus BM25, merged with reciprocal rank fusion | Questionnaires mix exact terms ("TLS 1.2", "SOC 2", "RTO") with paraphrases ("how fast do you cut off leavers?"). BM25 catches the first, embeddings the second |
-| Embeddings | `BAAI/bge-small-en-v1.5`, run locally | Policy text is never sent to an embedding API |
-| Generation | Any Ollama model (default `qwen2.5:7b`), or Groq / Gemini free tiers, or LM Studio / any OpenAI-compatible endpoint | Free. Local by default, so the whole pipeline can run air-gapped, which suits high-sensitivity GRC data |
-| Output | JSON-schema constrained output (Ollama) or JSON mode (OpenAI-compatible APIs) | Structured answers, validated and normalised before the guardrails run |
-
 ## Guardrails
 
 LLMs are confident by default. In GRC, a confidently wrong "Yes" on a customer questionnaire becomes a contractual misrepresentation. So every draft goes through checks before it is marked **Auto-drafted**:
@@ -144,19 +136,6 @@ The tool works with ordinary customer spreadsheets and doesn't need a template:
 - If the questionnaire already has **Response** and **Comments** columns, answers go there, so the file can be returned in the customer's own format.
 - Reviewer-only columns are added to the right and marked **(internal)**: *Policy Reference*, *Confidence*, *Review Status*, *Reviewer Notes*. Delete them before sending the file back.
 - A **Run Summary** sheet records the model, retrieval mode, counts and the review disclaimer.
-
-## Evaluation
-
-`samples/retrieval_eval.yaml` holds 35 questionnaire-style questions, each mapped to the policy section(s) that should be retrieved for it. Results:
-
-| Retrieval mode | Hit@1 | Hit@6 | MRR |
-|---|---|---|---|
-| BM25 only | 66% | 100% | 0.79 |
-| Hybrid (BM25 + bge-small) | run `tprm-rag eval` | | |
-
-Hit@6 is the number that matters most, because the LLM sees the top 6 sections. Run `tprm-rag eval` after editing policies to check you haven't broken retrieval.
-
-The test suite (`pytest`, 60 tests) runs offline using a fake LLM. It covers chunking, retrieval for every eval question, each guardrail, Excel layout detection and writing, provider request shapes, and free-tier rate-limit retries.
 
 ## Using your own policies
 
