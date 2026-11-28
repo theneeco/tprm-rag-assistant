@@ -1,215 +1,82 @@
 # TPRM Questionnaire Assistant
 
-**A retrieval-augmented generation (RAG) tool that drafts answers to third-party risk management (TPRM) security questionnaires from an organisation's own policy suite, with a policy citation on every answer and review flags wherever a human needs to check it.**
+A retrieval tool that drafts answers to third-party risk (TPRM) security questionnaires
+from an organisation's own policies. Every answer cites the policy section it came from,
+and anything a human should check is flagged. "ACME Bank" is a fictional US bank, and its
+15 policies are in `policies/`. The default setup uses a free local model through Ollama,
+so there is no API key, no cost, and nothing leaves your machine.
 
-Built as a GRC automation portfolio project for **ACME Bank**, a fictional US bank. The repo includes a 15-policy information security and IT policy suite written for this project.
+## What it does
 
-**Zero cost to run.** The default setup uses a free local model through [Ollama](https://ollama.com), so no API key, no paid service and no data leaves your machine. Free hosted tiers (Groq, Google Gemini) are optional extras.
+A customer sends a security questionnaire in Excel. For each question the tool finds the
+relevant policy sections, asks a model to draft a Yes / No / Partial answer from those
+sections only, and checks the draft before it is marked as ready. The reviewer gets the
+same workbook back with the answers filled in and the doubtful rows highlighted. The model
+only drafts. A named person still reviews and sends the answers.
 
----
-
-## The problem
-
-In-house GRC teams receive a steady flow of vendor security questionnaires from customers and partners: SIG-style spreadsheets, bespoke Excel files, and dozens of near-identical "Do you enforce MFA?" questions worded slightly differently each time. Answering them means searching the policy library, copying the right wording, and making sure the answer doesn't promise more than the policy actually says.
-
-This tool does the first draft:
-
-1. You upload the customer's Excel questionnaire.
-2. For each question it retrieves the most relevant **policy sections**.
-3. An LLM drafts a **Yes / No / Partial** answer and a customer-ready explanation, **grounded only in those sections**.
-4. Guardrails check the draft and flag anything that needs a human. It's flagged if the citations aren't real, if it uses figures that aren't in the policy, if confidence is low, if the answer is only partial, or if the topic isn't covered.
-5. You get the same questionnaire back with the answers filled in, plus internal columns for policy references, confidence and review status.
-
-> The goal is not to remove the reviewer. It's to turn a 4-hour questionnaire into a 30-minute review of the flagged rows.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    subgraph Local["Runs locally"]
-        P[15 Markdown policies] --> C[Section-level chunker]
-        C --> E[Local embeddings<br/>bge-small via sentence-transformers]
-        C --> B[BM25 keyword index]
-        E --> V[(Chroma vector store)]
-        Q[Questionnaire .xlsx] --> X[Header and column detection]
-        X --> R{Hybrid retrieval<br/>dense + BM25, RRF fusion}
-        V --> R
-        B --> R
-        G[Guardrails<br/>citation check · figure check<br/>confidence · coverage] --> W[Answered .xlsx<br/>+ Run Summary sheet]
-    end
-    R -->|question + top-k policy excerpts| L[LLM<br/>Ollama local model by default<br/>or a free hosted tier]
-    L -->|structured JSON: answer, explanation,<br/>citations, confidence| G
 ```
+Questionnaire (.xlsx)
+        |
+        v
+Find the top policy sections (keyword + meaning search)
+        |
+        v
+Model drafts answer from those sections only
+        |
+        v
+Guardrails check the draft (code, not the model)
+        |
+        v
+Answered workbook: Auto-drafted / Needs review
+```
+
+## The pieces
+
+| Piece | File | What it is |
+|---|---|---|
+| Policy suite | `policies/*.md` | 15 ACME Bank infosec and IT policies with numbered sections, so every answer can cite one |
+| Chunking | `ingest.py` | Splits each policy into one chunk per section |
+| Retrieval | `retriever.py` | BM25 keyword search plus local embeddings, merged. Falls back to keywords only if embeddings are unavailable |
+| Model | `llm.py` | Ollama by default. Free Groq and Gemini tiers, LM Studio, or no model at all (`retrieval_only`) |
+| Guardrails | `answerer.py` | Prompt and the checks below. The model never decides what is flagged |
+| Excel | `questionnaire.py` | Finds the question column, writes answers into the customer's own file, adds a Run Summary sheet |
+| Runner | `cli.py`, `app.py` | `tprm-rag` command line and a Streamlit web UI |
+| Tests | `tests/` | Offline suite using a stand-in model, so no model is needed to run it |
 
 ## Guardrails
 
-LLMs are confident by default. In GRC, a confidently wrong "Yes" on a customer questionnaire becomes a contractual misrepresentation. So every draft goes through checks before it is marked **Auto-drafted**:
+- **Citations must be real.** A section the model cites but was never shown is dropped and the row is flagged.
+- **Numbers must come from the policy.** Any figure in the answer (hours, days, TLS version) that is not in the cited text is flagged, which catches an invented "2 hour" SLA when the policy says 24.
+- **No guessing.** If the policies do not cover a question, the answer is "Insufficient information" with a holding response.
+- **Partial and low confidence.** Multi-part questions only partly covered, or confidence under 0.70, go to a reviewer.
 
-| Check | What it catches |
-|---|---|
-| **Citation validation** | The model cites a policy section that wasn't retrieved (a hallucinated reference). The citation is dropped and the answer is flagged |
-| **Figure verification** | Any number in the explanation (days, hours, key lengths, TLS versions) that doesn't appear in the cited policy text. This catches invented SLAs such as "access revoked within 2 hours" when the policy says 24 |
-| **Coverage** | "Insufficient information" answers (the policy doesn't address the question) are always flagged, and the explanation is a holding response rather than a guess |
-| **Stricter-than-policy requests** | The prompt tells the model to answer **No** when a customer asks for more than the policy commits to (e.g. "notify within 12 hours" when the policy says 24) |
-| **Partial answers** | Multi-part questions only partly covered by policy are flagged |
-| **Confidence threshold** | Anything below the configurable threshold (default 0.70) is flagged |
-
-Flagged rows are highlighted amber in the output workbook, with the reasons in the *Reviewer Notes* column.
-
-## Quickstart
-
-Everything below is free.
+## Setup
 
 ```bash
-git clone https://github.com/<you>/tprm-rag-assistant.git
+git clone https://github.com/theneeco/tprm-rag-assistant.git
 cd tprm-rag-assistant
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[ui,dev]"
 ```
 
-The first run downloads the local embedding model (~130 MB) and builds the index in `.index/`.
-
-### Option A (default): fully local with Ollama, no key needed
-
-1. Install Ollama from [ollama.com](https://ollama.com) (free, available for macOS, Windows and Linux).
-2. Pull a model. `qwen2.5:7b` (~5 GB) is good at structured output and runs on a laptop with 16 GB RAM. On 8 GB RAM, use `llama3.2:3b` instead (faster, a little less accurate).
+Run it with a free local model:
 
 ```bash
-ollama pull qwen2.5:7b
+brew install ollama          # or download from ollama.com
+ollama serve                 # leave running in its own Terminal tab
+ollama pull qwen2.5:7b       # ~5 GB. Use llama3.2:3b on 8 GB RAM
 tprm-rag answer samples/sample_vendor_questionnaire.xlsx -o output/answered.xlsx
+streamlit run app.py         # optional web UI
 ```
 
-A 40-question questionnaire takes roughly 5–20 minutes on a laptop CPU, faster with a GPU or Apple Silicon.
+`--provider groq` or `--provider gemini` use free hosted tiers (add the key to `.env`).
+Use them with fictional data only, since free tiers may keep inputs.
+`--provider retrieval_only` skips the model and just fills in the policy references.
 
-### Option B: free hosted tier (faster, for non-sensitive data)
+## Status
 
-Groq and Google Gemini both offer free API tiers with no credit card. When you hit the free limit, the request is rate-limited rather than charged, and the tool waits and retries automatically.
-
-```bash
-cp .env.example .env     # add GROQ_API_KEY (console.groq.com/keys) or GEMINI_API_KEY (aistudio.google.com/apikey)
-tprm-rag answer samples/sample_vendor_questionnaire.xlsx --provider groq
-```
-
-Free tiers may use your inputs to improve their models, so use them only with non-sensitive data like the fictional ACME Bank policies, never with a real organisation's policies or customer questionnaires.
-
-### Option C: no LLM
-
-```bash
-tprm-rag answer samples/sample_vendor_questionnaire.xlsx --provider retrieval_only
-```
-
-This fills in the policy references for each question so a human can answer from them. It's useful as a policy-lookup tool, or where no LLM use is approved.
-
-### Web UI
-
-```bash
-streamlit run app.py
-```
-
-The web UI lets you upload a questionnaire, watch progress, filter to the rows that need review, download the answered workbook, ask one-off questions with the retrieved sections shown, and browse the policy library.
-
-### Free hosted demo for a portfolio site
-
-[Streamlit Community Cloud](https://streamlit.io/cloud) hosts public Streamlit apps from GitHub for free:
-
-1. Push this repo to GitHub.
-2. On share.streamlit.io, create an app pointing to `app.py`. It installs the lightweight `requirements.txt` (BM25 retrieval, no PyTorch).
-3. In the app's **Secrets**, paste the contents of `.streamlit/secrets.toml.example` with your free Groq key.
-4. Link the app URL from your website.
-
-## CLI reference
-
-```bash
-tprm-rag index                                   # rebuild the index (runs automatically when policies change)
-tprm-rag ask "Do you encrypt data at rest?" --show-context
-tprm-rag answer in.xlsx -o out.xlsx [--sheet "Security"] [--question-column "Control Question"]
-tprm-rag answer in.xlsx --provider groq --model <model-name>   # providers: ollama | groq | gemini | lmstudio | retrieval_only
-tprm-rag eval                                    # retrieval accuracy on samples/retrieval_eval.yaml
-```
-
-## Questionnaire format
-
-The tool works with ordinary customer spreadsheets and doesn't need a template:
-
-- The **header row** is found automatically, even below a title block.
-- The **question column** is matched by name (`Question`, `Control Question`, `Requirement`, ...). If it isn't found, pass `--question-column`.
-- If the questionnaire already has **Response** and **Comments** columns, answers go there, so the file can be returned in the customer's own format.
-- Reviewer-only columns are added to the right and marked **(internal)**: *Policy Reference*, *Confidence*, *Review Status*, *Reviewer Notes*. Delete them before sending the file back.
-- A **Run Summary** sheet records the model, retrieval mode, counts and the review disclaimer.
-
-## Using your own policies
-
-1. Replace the files in `policies/` with your own Markdown policies.
-2. Keep the YAML front matter (`policy_id`, `title`, `version`).
-3. Use numbered `##` and `###` headings (e.g. `### 4.5 Multi-Factor Authentication`). The section number becomes the citation.
-4. Run `tprm-rag index`, then `tprm-rag eval` with your own eval questions.
-
-Policies in Word or PDF can be converted with `pandoc policy.docx -t gfm -o policy.md`, then lightly cleaned up.
-
-## Security and privacy considerations
-
-This tool processes your organisation's internal policies, and possibly customer questionnaires that carry the customer's name and requirements. Points I designed for, and points to check before using it on real data:
-
-- **Local by default:** with the default Ollama provider, nothing leaves the machine: policies, embeddings, the index, the questionnaire and the model all stay local. That makes the tool usable with real internal policies.
-- **Hosted free tiers:** with Groq or Gemini, only the question text and the top-k retrieved policy excerpts are sent. Free tiers may retain or train on inputs, so they are for demo data only. ACME Bank's own AUP (§4.10) would forbid sending Confidential data to unapproved AI tools, and the same applies to a real deployment.
-- **Secrets:** free API keys are read from `.env` or Streamlit secrets, and both are git-ignored.
-- **Human in the loop:** every output is a draft. The Run Summary sheet and the README say so, and the workflow is built around reviewing flagged rows.
-- **Policy ≠ evidence:** a policy statement describes intended control design, not operating effectiveness. Where customers ask for evidence (SOC 2 reports, pen test letters), the reviewer note prompts you to attach it.
-
-## Limitations and roadmap
-
-- Answers are only as good as the policies. Gaps in the policy suite show up as "Insufficient information" by design.
-- Excel only for now. Planned: Word and PDF questionnaire parsing, and SIG Lite and CAIQ templates.
-- **Answer library:** store reviewer-approved answers and reuse them for near-duplicate questions before calling the LLM.
-- **Evidence mapping:** link each policy section to its evidence artefacts (SOC 2 report, pen test summary) and attach them automatically.
-- Reviewer workflow in the UI (approve or edit a row, then export the clean customer version).
-
-## Project structure
-
-```
-├── policies/                 15 ACME Bank policies (Markdown, front matter + numbered sections)
-├── src/tprm_rag/
-│   ├── ingest.py             policy parsing and section-level chunking
-│   ├── retriever.py          hybrid BM25 + Chroma retrieval with RRF
-│   ├── llm.py                Ollama and OpenAI-compatible (Groq, Gemini, LM Studio) providers
-│   ├── answerer.py           prompt, guardrails, review flags
-│   ├── questionnaire.py      Excel layout detection, read and write
-│   ├── pipeline.py           high-level API
-│   └── cli.py                tprm-rag command
-├── app.py                    Streamlit UI
-├── samples/                  sample questionnaire (40 Qs) and retrieval eval set
-├── scripts/                  sample questionnaire generator
-├── tests/                    pytest suite (offline)
-├── config.yaml               provider, model, retrieval and review settings
-└── requirements.txt          lightweight deps for the free Streamlit Cloud demo
-```
-
-## Policy suite
-
-| ID | Policy |
-|---|---|
-| ACME-POL-001 | Information Security Policy |
-| ACME-POL-002 | Acceptable Use Policy |
-| ACME-POL-003 | Identity and Access Management Policy |
-| ACME-POL-004 | Cryptography and Encryption Policy |
-| ACME-POL-005 | Security Incident Response Policy |
-| ACME-POL-006 | Business Continuity and Disaster Recovery Policy |
-| ACME-POL-007 | Third-Party Risk Management Policy |
-| ACME-POL-008 | Data Classification and Handling Policy |
-| ACME-POL-009 | Records Retention and Secure Disposal Policy |
-| ACME-POL-010 | Privacy and Data Protection Policy |
-| ACME-POL-011 | Change and Configuration Management Policy |
-| ACME-POL-012 | Vulnerability and Patch Management Policy |
-| ACME-POL-013 | Security Logging and Monitoring Policy |
-| ACME-POL-014 | Physical and Environmental Security Policy |
-| ACME-POL-015 | Personnel Security and Security Awareness Policy |
-
-The policies reference NIST CSF 2.0, ISO/IEC 27001:2022 and PCI DSS v4.0.
-
-## Disclaimer
-
-ACME Bank is fictional. The policies were written for demonstration, are not legal or regulatory advice, and should not be adopted without review by qualified professionals. AI-drafted questionnaire answers must be reviewed by an accountable person before they are sent to a third party.
-
-## License
-
-MIT
+This is a working tool, tested against the fictional ACME Bank policies and a 40-question
+sample questionnaire with planted traps (a certification the bank does not hold, a 12-hour
+breach notice when the policy says 24). Answer quality has not yet been measured against a
+real model run. The policies are demonstration material, not legal or regulatory advice,
+and every drafted answer needs a human review before it goes to a customer.
