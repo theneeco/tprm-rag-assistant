@@ -73,16 +73,42 @@ streamlit run app.py         # optional web UI
 Use them with fictional data only, since free tiers may keep inputs.
 `--provider retrieval_only` skips the model and just fills in the policy references.
 
+## Troubleshooting
+
+Issues found while setting this up and testing it, and how the current version handles them.
+
+### Setup
+
+| Issue | Cause | Fix |
+|---|---|---|
+| `requires a different Python: 3.9.6 not in '>=3.10'` | macOS ships Python 3.9 | Install Python 3.13 from python.org and create the `.venv` with `python3.13 -m venv .venv` |
+| `No matching distribution for onnxruntime` | Python 3.15 is too new for the embedding libraries | Use Python 3.13, or install keyword search only: `pip install -r requirements.txt`, `pip install -e . --no-deps`, `export TPRM_RETRIEVAL_MODE=bm25` |
+| `tprm-rag: command not found` | Package not installed in the active environment | `source .venv/bin/activate` then `pip install -e ".[ui,dev]"` |
+| Push rejected for `.github/workflows/tests.yml` | GitHub token lacks the `workflow` scope | Tick `workflow` on the token in GitHub settings and push again |
+
+### Answer quality
+
+The first full run (`qwen2.5:7b`, 40 questions) was checked by hand against the policy text.
+Four auto-drafted answers were wrong, and the fixes are in the current version.
+
+| Issue | Example | Fix |
+|---|---|---|
+| Rules ACME Bank sets for its own vendors read as promises to customers | "Yes, we return your data within 30 days", taken from the clause requiring ACME's vendors to return ACME's data | Prompt rule, plus a code check that flags any answer citing a vendor-obligation clause. The prompt alone did not stop the 7B model |
+| A stricter policy read as a failure | "No" to "critical vulnerabilities within 30 days" when policy says 15 | Prompt rule on comparing timeframes, plus every "No" now goes to a reviewer |
+| Internal ids in customer-facing comments | "...as stated in ACME-POL-003#4.5" | Ids are stripped from the Comments column and kept in the internal Policy Reference column |
+| Sentences cut short after id removal | "This requirement is." | Wider patterns, plus a safety net that drops any fragment left behind |
+
+Known limit: the model can still attach a correct figure to the wrong condition (for example,
+quoting the High timeframe for Critical). The figure check cannot catch this because both
+numbers are in the policy, so auto-drafted answers still need a skim.
+
 ## Status
 
 This is a working tool, tested against the fictional ACME Bank policies and a 40-question
 sample questionnaire with planted traps (a certification the bank does not hold, a 12-hour
 breach notice when the policy says 24, cyber insurance, offshoring). On a local run with
 `qwen2.5:7b` and keyword search, 27 answers were auto-drafted and 13 sent for review, and
-every trap was flagged. Checking each answer by hand against the policy text found one
-auto-drafted answer with a misquoted timeframe and one slight overstatement, which is why
-every answer still needs a human review before it goes to a customer.
-
-The first run found three answers that read rules ACME Bank sets for its own vendors as
-promises to its customers. That is now caught by code, not left to the prompt. The policies
-are demonstration material, not legal or regulatory advice.
+every trap was flagged. A hand check found one auto-drafted answer with a misquoted
+timeframe and one slight overstatement, which is why every answer still needs a human
+review before it goes to a customer. The policies are demonstration material, not legal
+or regulatory advice.
