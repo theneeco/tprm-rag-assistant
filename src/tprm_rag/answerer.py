@@ -45,7 +45,7 @@ customer can read. Include the concrete specifics from the policy (timeframes, s
 frequencies, algorithms). Do not mention "excerpts", "context" or chunk ids. Do not overstate: a \
 policy requirement is not proof of a certification you were not told about. For "Insufficient \
 information", write a short holding response saying ACME Bank will follow up.
-3. citations: the chunk_ids (e.g. ACME-POL-003#4.5) of every excerpt you relied on. Only use ids \
+3. citations: the chunk_ids (e.g. P003#4.5) of every excerpt you relied on. Only use ids \
 that appear in the excerpts.
 4. confidence: 0.9-1.0 if an excerpt answers directly; 0.6-0.8 if you had to combine or interpret; \
 below 0.5 if support is weak.
@@ -88,17 +88,17 @@ def build_user_prompt(question: str, hits: list[RetrievedChunk]) -> str:
     return "\n\n".join(parts)
 
 
-CHUNK_ID = r"ACME-POL-\d+#\d+(?:\.\d+)*"
+CHUNK_ID = r"\bP\d{3}#\d+(?:\.\d+)*"
 _IDS = rf"{CHUNK_ID}(?:(?:\s*,\s*|\s+and\s+){CHUNK_ID})*"
 _ID_PATTERNS = [
-    # "This is explicitly stated in ACME-POL-001#4.2."
-    # "This requirement is detailed in ACME-POL-003#4.4."
+    # "This is explicitly stated in P001#4.2."
+    # "This requirement is detailed in P003#4.4."
     re.compile(rf"\s*(?:This|These|It|Both)(?: [\w-]+){{0,3}} (?:is|are) (?:explicitly |clearly |also |further )?"
                rf"(?:stated|detailed|documented|outlined|specified|covered|set out|described|defined|"
                rf"required|mandated)(?: in| by)? (?:the )?{_IDS}\.?", re.I),
-    # " (ACME-POL-003#4.5)" or " (ACME-POL-011#4.4, ACME-POL-011#1)"
+    # " (P003#4.5)" or " (P011#4.4, P011#1)"
     re.compile(rf"\s*\(\s*{_IDS}\s*\)"),
-    # ", as stated in ACME-POL-001#4.1" / "as per ACME-POL-009#4.4"
+    # ", as stated in P001#4.1" / "as per P009#4.4"
     re.compile(rf",?\s*(?:as )?(?:explicitly )?(?:stated|per|detailed|documented|outlined|specified|"
                rf"required by|set out|in line with)(?: in)? (?:the )?{_IDS}", re.I),
     re.compile(rf"\s*{_IDS}"),
@@ -106,7 +106,7 @@ _ID_PATTERNS = [
 
 
 def strip_chunk_ids(text: str) -> str:
-    """Remove internal chunk ids (ACME-POL-003#4.5) from customer-facing text."""
+    """Remove internal chunk ids (P003#4.5) from customer-facing text."""
     for pat in _ID_PATTERNS:
         text = pat.sub("", text)
     text = re.sub(r"\(\s*\)", "", text)
@@ -114,12 +114,13 @@ def strip_chunk_ids(text: str) -> str:
     text = re.sub(r"([.,;])\1+", r"\1", text)
     text = re.sub(r",\.", ".", text)
     text = re.sub(r"\s{2,}", " ", text)
+    text = re.sub(r",?\s+(?:and|or)\s*(?=[.;,])", "", text)  # "per PCI DSS and." -> "per PCI DSS."
     # safety net: drop a short sentence left dangling after an id was removed ("This testing is.")
     text = re.sub(r"(?:(?<=[.!?])|^)\s*[A-Z][^.!?]{0,40}\b(?:is|are|in|by|per|as)\.(?=\s|$)", "", text)
     return text.strip()
 
 
-VENDOR_POLICY_ID = "ACME-POL-007"  # Third-Party Risk Management Policy
+VENDOR_POLICY_ID = "P007"  # Third-Party Risk Management Policy
 VENDOR_OBLIGATION = re.compile(r"\bthird[- ]part(?:y|ies)\b[^.]{0,80}\bmust\b", re.I)
 
 

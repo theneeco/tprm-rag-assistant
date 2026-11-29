@@ -36,7 +36,7 @@ ANSWER_SCHEMA = {
         "citations": {
             "type": "array",
             "items": {"type": "string"},
-            "description": "chunk_ids of the excerpts that support the answer, e.g. 'ACME-POL-003#4.5'.",
+            "description": "chunk_ids of the excerpts that support the answer, e.g. 'P003#4.5'.",
         },
         "confidence": {
             "type": "number",

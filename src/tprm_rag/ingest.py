@@ -20,8 +20,8 @@ SKIP_SECTIONS = {"related documents", "revision history"}
 
 @dataclass
 class Chunk:
-    chunk_id: str          # e.g. "ACME-POL-003#4.5"
-    policy_id: str         # e.g. "ACME-POL-003"
+    chunk_id: str          # e.g. "P003#4.5"
+    policy_id: str         # e.g. "P003"
     policy_title: str
     section: str           # e.g. "4.5 Multi-Factor Authentication"
     text: str              # section body

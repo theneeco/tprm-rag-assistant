@@ -1,5 +1,5 @@
 ---
-policy_id: ACME-POL-010
+policy_id: P010
 title: Privacy and Data Protection Policy
 organisation: ACME Bank
 version: "3.0"
@@ -10,7 +10,7 @@ next_review: 2027-03-01
 classification: Internal
 ---
 
-# Privacy and Data Protection Policy
+# P010 - Privacy and Data Protection Policy - ACME
 
 > ACME Bank is a fictional organisation. This document was written for a portfolio demonstration and is not legal or regulatory advice.
 
@@ -45,10 +45,10 @@ A privacy impact assessment (PIA), or a data protection impact assessment (DPIA)
 Personal information is shared with service providers only under written contracts that restrict use to the services provided, require appropriate safeguards and prohibit sale or further disclosure. International transfers of EU/UK personal data use approved transfer mechanisms such as Standard Contractual Clauses.
 
 ### 4.7 Safeguards
-Personal information is protected by the administrative, technical and physical safeguards of the Information Security Program (ACME-POL-001).
+Personal information is protected by the administrative, technical and physical safeguards of the Information Security Program (P001).
 
 ### 4.8 Data Breach Response
-Suspected privacy breaches are handled under the Security Incident Response Policy (ACME-POL-005). The CPO determines and coordinates notifications to individuals and regulators within legally required timeframes.
+Suspected privacy breaches are handled under the Security Incident Response Policy (P005). The CPO determines and coordinates notifications to individuals and regulators within legally required timeframes.
 
 ### 4.9 Records of Processing
 The Privacy Office maintains a record of processing activities covering purposes, categories of data and individuals, recipients, retention and safeguards.
@@ -60,7 +60,7 @@ All workforce members complete privacy training at hire and annually. Staff in h
 Exceptions to this policy must be requested through the GRC platform with a business justification, risk assessment and proposed compensating controls. Exceptions are approved by the policy owner and the CISO, are time-bound to a maximum of 12 months, and are recorded in the risk register.
 
 ## 6. Compliance and Enforcement
-Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with ACME-POL-015, up to and including termination of employment or contract.
+Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with P015, up to and including termination of employment or contract.
 
 ## 7. Related Documents
-ACME-POL-005, ACME-POL-007, ACME-POL-008, ACME-POL-009.
+P005, P007, P008, P009.

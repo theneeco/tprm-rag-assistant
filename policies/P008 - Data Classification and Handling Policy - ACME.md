@@ -1,5 +1,5 @@
 ---
-policy_id: ACME-POL-008
+policy_id: P008
 title: Data Classification and Handling Policy
 organisation: ACME Bank
 version: "2.2"
@@ -10,7 +10,7 @@ next_review: 2027-03-01
 classification: Internal
 ---
 
-# Data Classification and Handling Policy
+# P008 - Data Classification and Handling Policy - ACME
 
 > ACME Bank is a fictional organisation. This document was written for a portfolio demonstration and is not legal or regulatory advice.
 
@@ -34,7 +34,7 @@ ACME Bank uses four classification levels: **Public** (approved for public relea
 Documents and emails classified as Confidential or Restricted are labelled using the bank's sensitivity labelling tool, which applies visual markings and protection automatically.
 
 ### 4.3 Handling Requirements
-Confidential and Restricted data must be encrypted at rest and in transit (see ACME-POL-004), accessed only on a need-to-know basis, and stored only in approved bank systems. Restricted data must not be stored on endpoints or removable media and must not be sent by email except through approved encryption.
+Confidential and Restricted data must be encrypted at rest and in transit (see P004), accessed only on a need-to-know basis, and stored only in approved bank systems. Restricted data must not be stored on endpoints or removable media and must not be sent by email except through approved encryption.
 
 ### 4.4 Data Loss Prevention
 ACME Bank operates data loss prevention (DLP) controls on email, web, endpoints and cloud applications to detect and block unauthorised transmission of Confidential and Restricted data, including NPI and payment card numbers. DLP alerts are investigated by the security team.
@@ -46,13 +46,13 @@ Data owners maintain a data inventory identifying where Confidential and Restric
 Confidential or Restricted production data may not be copied into development or test environments unless it is masked, tokenised or synthetic, or an exception is approved by the data owner and CISO.
 
 ### 4.7 Sharing with Third Parties
-Confidential and Restricted data may only be shared with third parties that have completed due diligence under ACME-POL-007 and are bound by a contract containing confidentiality and data protection terms.
+Confidential and Restricted data may only be shared with third parties that have completed due diligence under P007 and are bound by a contract containing confidentiality and data protection terms.
 
 ## 5. Exceptions
 Exceptions to this policy must be requested through the GRC platform with a business justification, risk assessment and proposed compensating controls. Exceptions are approved by the policy owner and the CISO, are time-bound to a maximum of 12 months, and are recorded in the risk register.
 
 ## 6. Compliance and Enforcement
-Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with ACME-POL-015, up to and including termination of employment or contract.
+Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with P015, up to and including termination of employment or contract.
 
 ## 7. Related Documents
-ACME-POL-004, ACME-POL-009, ACME-POL-010.
+P004, P009, P010.

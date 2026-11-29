@@ -39,7 +39,7 @@ Excel file back: "Auto-drafted" or "Needs review"
 
 | Piece | File | What it does |
 |---|---|---|
-| Policies | `policies/*.md` | 15 ACME Bank security and IT policies, split into numbered sections so answers can point to one |
+| Policies | `policies/*.md` | 15 ACME Bank security and IT policies, named P001 to P015 (for example "P003 - Identity and Access Management Policy - ACME"), split into numbered sections so answers can point to one |
 | Splitter | `ingest.py` | Breaks each policy into its sections |
 | Search | `retriever.py` | Finds the sections that best match a question, by matching words and by meaning |
 | AI model | `llm.py` | Sends questions to the AI. Uses Ollama (free, on your computer) by default, or a free online service |
@@ -91,7 +91,7 @@ marked as ready were wrong. All four are fixed in the current version.
 |---|---|---|
 | A rule for ACME's suppliers was treated as a promise to customers | "Yes, we return your data within 30 days", taken from a rule that ACME's suppliers must return ACME's data | The AI is told the difference, and the code now flags any answer that relies on a supplier rule. Telling the AI alone wasn't enough |
 | A stricter policy was read as a "No" | "No" to "fixed within 30 days?" when the policy says 15 days | The AI is told how to compare timeframes, and every "No" now goes to a person |
-| Policy codes showed up in customer answers | "...as stated in ACME-POL-003#4.5" | The codes are removed from the answer and kept in a separate internal column |
+| Policy codes showed up in customer answers | "...as stated in P003#4.5" | The codes are removed from the answer and kept in a separate internal column |
 | Some sentences were cut off after removing the codes | "This requirement is." | Fixed, with a backup check that removes any leftover half-sentence |
 
 One problem is still there: the AI can sometimes quote a real number from the policy but

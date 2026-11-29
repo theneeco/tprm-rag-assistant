@@ -1,5 +1,5 @@
 ---
-policy_id: ACME-POL-001
+policy_id: P001
 title: Information Security Policy
 organisation: ACME Bank
 version: "4.1"
@@ -10,7 +10,7 @@ next_review: 2027-03-01
 classification: Internal
 ---
 
-# Information Security Policy
+# P001 - Information Security Policy - ACME
 
 > ACME Bank is a fictional organisation. This document was written for a portfolio demonstration and is not legal or regulatory advice.
 
@@ -44,13 +44,13 @@ ACME Bank employs a dedicated information security function independent of IT op
 All information assets (hardware, software, cloud services and data stores) are recorded in a centrally maintained asset inventory with an assigned owner and data classification. The inventory is reconciled at least quarterly. Unauthorised assets discovered on the network are quarantined.
 
 ### 4.6 Independent Assurance
-The Information Security Program is independently assessed annually by Internal Audit and periodically by external auditors. ACME Bank undergoes an annual SOC 2 Type II examination covering the Security, Availability and Confidentiality trust services criteria for its digital banking platform, and an annual PCI DSS assessment by a Qualified Security Assessor (QSA). Independent penetration tests are performed at least annually (see ACME-POL-012).
+The Information Security Program is independently assessed annually by Internal Audit and periodically by external auditors. ACME Bank undergoes an annual SOC 2 Type II examination covering the Security, Availability and Confidentiality trust services criteria for its digital banking platform, and an annual PCI DSS assessment by a Qualified Security Assessor (QSA). Independent penetration tests are performed at least annually (see P012).
 
 ### 4.7 Secure Configuration
 Systems are deployed using hardened baseline configurations derived from CIS Benchmarks. Deviations from baselines are documented and approved through change management. Configuration compliance is monitored continuously and drift is remediated within 30 days.
 
 ### 4.8 Endpoint and Malware Protection
-All servers and endpoints run centrally managed endpoint detection and response (EDR) software with real-time protection. Signatures and agents are updated automatically. Removable media is blocked by default on bank endpoints; exceptions require a business justification and ISSC approval. Bank laptops use full-disk encryption (see ACME-POL-004).
+All servers and endpoints run centrally managed endpoint detection and response (EDR) software with real-time protection. Signatures and agents are updated automatically. Removable media is blocked by default on bank endpoints; exceptions require a business justification and ISSC approval. Bank laptops use full-disk encryption (see P004).
 
 ### 4.9 Network Security
 The bank network is segmented into security zones (internet DMZ, corporate, production, cardholder data environment and management). Traffic between zones is restricted by next-generation firewalls on a deny-by-default basis. Firewall rule sets are reviewed at least every six months. Remote access to the bank network requires VPN or zero-trust network access with multi-factor authentication.
@@ -68,7 +68,7 @@ The CISO reports key risk indicators (KRIs) monthly to executive management and 
 Exceptions to this policy must be requested through the GRC platform with a business justification, risk assessment and proposed compensating controls. Exceptions are approved by the policy owner and the CISO, are time-bound to a maximum of 12 months, and are recorded in the risk register.
 
 ## 6. Compliance and Enforcement
-Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with ACME-POL-015, up to and including termination of employment or contract.
+Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with P015, up to and including termination of employment or contract.
 
 ## 7. Related Documents
-ACME-POL-002 through ACME-POL-015; Enterprise Risk Management Framework.
+P002 through P015; Enterprise Risk Management Framework.

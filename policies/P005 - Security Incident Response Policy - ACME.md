@@ -1,5 +1,5 @@
 ---
-policy_id: ACME-POL-005
+policy_id: P005
 title: Security Incident Response Policy
 organisation: ACME Bank
 version: "3.2"
@@ -10,7 +10,7 @@ next_review: 2027-03-01
 classification: Internal
 ---
 
-# Security Incident Response Policy
+# P005 - Security Incident Response Policy - ACME
 
 > ACME Bank is a fictional organisation. This document was written for a portfolio demonstration and is not legal or regulatory advice.
 
@@ -59,7 +59,7 @@ All incidents are recorded in the incident management system with timeline, acti
 Exceptions to this policy must be requested through the GRC platform with a business justification, risk assessment and proposed compensating controls. Exceptions are approved by the policy owner and the CISO, are time-bound to a maximum of 12 months, and are recorded in the risk register.
 
 ## 6. Compliance and Enforcement
-Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with ACME-POL-015, up to and including termination of employment or contract.
+Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with P015, up to and including termination of employment or contract.
 
 ## 7. Related Documents
-ACME-POL-006, ACME-POL-007, ACME-POL-010, ACME-POL-013; NIST SP 800-61.
+P006, P007, P010, P013; NIST SP 800-61.

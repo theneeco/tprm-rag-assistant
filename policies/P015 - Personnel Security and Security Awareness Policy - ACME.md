@@ -1,5 +1,5 @@
 ---
-policy_id: ACME-POL-015
+policy_id: P015
 title: Personnel Security and Security Awareness Policy
 organisation: ACME Bank
 version: "2.3"
@@ -10,7 +10,7 @@ next_review: 2027-03-01
 classification: Internal
 ---
 
-# Personnel Security and Security Awareness Policy
+# P015 - Personnel Security and Security Awareness Policy - ACME
 
 > ACME Bank is a fictional organisation. This document was written for a portfolio demonstration and is not legal or regulatory advice.
 
@@ -45,13 +45,13 @@ Developers receive annual secure coding training; IT administrators receive priv
 Violations of security policies are handled through the formal disciplinary process, which may result in actions up to and including termination of employment or contract and referral to law enforcement.
 
 ### 4.7 Termination and Change of Employment
-On termination, HR notifies IT and Corporate Security, logical and physical access is removed as defined in ACME-POL-003 and ACME-POL-014, and bank-owned assets (laptops, badges, tokens and devices) are returned and recorded. Departing staff are reminded of ongoing confidentiality obligations.
+On termination, HR notifies IT and Corporate Security, logical and physical access is removed as defined in P003 and P014, and bank-owned assets (laptops, badges, tokens and devices) are returned and recorded. Departing staff are reminded of ongoing confidentiality obligations.
 
 ## 5. Exceptions
 Exceptions to this policy must be requested through the GRC platform with a business justification, risk assessment and proposed compensating controls. Exceptions are approved by the policy owner and the CISO, are time-bound to a maximum of 12 months, and are recorded in the risk register.
 
 ## 6. Compliance and Enforcement
-Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with ACME-POL-015, up to and including termination of employment or contract.
+Compliance with this policy is monitored by the policy owner, Information Security and Internal Audit. Violations may result in disciplinary action in accordance with P015, up to and including termination of employment or contract.
 
 ## 7. Related Documents
-ACME-POL-002, ACME-POL-003, ACME-POL-014.
+P002, P003, P014.
